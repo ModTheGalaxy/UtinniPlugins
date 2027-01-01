@@ -23,7 +23,6 @@
 **/
 
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using TJT.UI.SubPanels;
 using UtinniCore.Utinni;
 using UtinniCoreDotNet.Callbacks;
@@ -34,6 +33,7 @@ namespace TJT.SWG
     public class GroundSceneImpl
     {
         private readonly IScenePanel scenePanel;
+        private readonly ScenePoll scenePoll;
 
         public GroundSceneImpl(IScenePanel scenePanel, HotkeyManager hotkeyManager)
         {
@@ -43,7 +43,7 @@ namespace TJT.SWG
             GameCallbacks.AddSetupSceneCall(OnSetupSceneCallback);
             GameCallbacks.AddCleanupSceneCall(OnCleanupCallback);
 
-            Task updateView = UpdateView();
+            scenePoll = new ScenePoll("Scene", Poll);
         }
 
         private void OnInstallCallback()
@@ -75,11 +75,19 @@ namespace TJT.SWG
             scenePanel.UpdateSceneAvailability(false);
         }
 
-        public void Load(string sceneName, string avatarObjectFilename)
+        // Added to the recent lists once loaded, an avatar only if its file exists
+        public void Load(string sceneName, string avatarObjectFilename, RecentFavorites sceneHistory, RecentFavorites avatarHistory)
         {
             GameCallbacks.AddMainLoopCall(() =>
             {
+                bool avatarExists = TjtPreview.FileExists(avatarObjectFilename);
                 Game.LoadScene(sceneName, avatarObjectFilename);
+
+                sceneHistory.AddRecent(sceneName);
+                if (avatarExists)
+                {
+                    avatarHistory.AddRecent(avatarObjectFilename);
+                }
             });
         }
 
@@ -95,15 +103,7 @@ namespace TJT.SWG
         {
             GameCallbacks.AddMainLoopCall(() =>
             {
-                GroundScene.Get().ReloadTerrain();
-            });
-        }
-
-        public void SetWeatherIndex(int value)
-        {
-            GroundSceneCallbacks.AddUpdateLoopCall(() =>
-            {
-                Terrain.Get().WeatherIndex = value;
+                GroundScene.Get()?.ReloadTerrain();
             });
         }
 
@@ -111,22 +111,21 @@ namespace TJT.SWG
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                Terrain.Get().TimeOfDay = value / 1000f; // divide by 1000f to get the correct decimal value
+                var terrain = Terrain.Get();
+                if (terrain != null)
+                {
+                    terrain.TimeOfDay = value / 1000f; // divide by 1000f to get the correct decimal value
+                }
             });
         }
 
-        private async Task UpdateView()
+        private void Poll()
         {
-            while (true)
+            var terrain = Terrain.Get();
+            if (terrain != null)
             {
-                await Task.Delay(1);
-                if (GroundScene.Get() != null && Terrain.Get() != null)
-                {
-                    GroundSceneCallbacks.AddUpdateLoopCall(() =>
-                    {
-                        scenePanel.UpdateTimeOfDay((int)(Terrain.Get().TimeOfDay * 1000)); // multiply by 1000f to get the correct trackbar value
-                    });
-                }
+                // multiply by 1000f to get the correct trackbar value
+                scenePanel.UpdateTimeOfDay((int)(terrain.TimeOfDay * 1000), terrain.TimeOfDayHours, terrain.TimeOfDayMinutes);
             }
         }
 

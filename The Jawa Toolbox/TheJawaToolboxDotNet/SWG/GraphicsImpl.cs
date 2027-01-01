@@ -22,6 +22,7 @@
  * SOFTWARE.
 **/
 
+using System;
 using UtinniCore.DirectX;
 using UtinniCore.Utinni;
 using UtinniCoreDotNet.Callbacks;
@@ -45,6 +46,15 @@ namespace TJT.SWG
             GameCallbacks.AddMainLoopCall(() =>
             {
                 UtinniCore.Utinni.SkeletalAppearance.skeleton.SetRenderSkeleton(value);
+            });
+        }
+
+        // The callback gets false when it isn't possible on this client, on the game thread
+        public void ShowShapes(TjtPreview.ShapeOptions options, Action<bool> callback)
+        {
+            GameCallbacks.AddMainLoopCall(() =>
+            {
+                callback(TjtPreview.SetShapeOptions(options));
             });
         }
 

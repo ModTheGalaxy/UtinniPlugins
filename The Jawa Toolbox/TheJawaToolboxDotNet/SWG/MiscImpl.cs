@@ -23,8 +23,10 @@
 **/
 
 using TJT.UI;
+using TJT.UI.Forms;
 using UtinniCore.Utinni;
 using UtinniCoreDotNet.Callbacks;
+using UtinniCoreDotNet.Utility;
 
 namespace TJT.SWG
 {
@@ -49,19 +51,39 @@ namespace TJT.SWG
             sceneAvailability.UpdateSceneAvailability(false);
         }
 
-        public void CreateObject(string filename)
+        // Missing files can crash the client, and so can names too short for an extension
+        private static bool CanCreate(string filename)
+        {
+            if (filename.Length >= 4 && TjtPreview.FileExists(filename))
+            {
+                return true;
+            }
+
+            Log.Warning("Create: file not found: " + filename);
+            return false;
+        }
+
+        public void CreateObject(string filename, RecentFavorites history)
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                GroundScene.Get().CreateObjectAtPlayer(filename);
+                if (CanCreate(filename) && !FormObjectBrowser.IsAppearanceMissing(filename))
+                {
+                    GroundScene.Get().CreateObjectAtPlayer(filename);
+                    history.AddRecent(filename);
+                }
             });
         }
 
-        public void CreateAppearance(string filename)
+        public void CreateAppearance(string filename, RecentFavorites history)
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                GroundScene.Get().CreateAppearanceAtPlayer(filename);
+                if (CanCreate(filename))
+                {
+                    GroundScene.Get().CreateAppearanceAtPlayer(filename);
+                    history.AddRecent(filename);
+                }
             });
         }
     }

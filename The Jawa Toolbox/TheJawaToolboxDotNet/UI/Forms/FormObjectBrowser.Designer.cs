@@ -63,8 +63,9 @@ namespace TJT.UI.Forms
             this.cmsObjectFile = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.tsmiCreateSnapshotNodeAtPlayer = new System.Windows.Forms.ToolStripMenuItem();
             this.chkKeepOnTop = new UtinniCoreDotNet.UI.Controls.UtinniToggle();
+            this.chkPreview = new UtinniCoreDotNet.UI.Controls.UtinniToggle();
             this.txtDirectoryPath = new UtinniCoreDotNet.UI.Controls.UtinniTextbox();
-            this.utinniComboBox1 = new UtinniCoreDotNet.UI.Controls.UtinniComboBox();
+            this.cmbListMode = new UtinniCoreDotNet.UI.Controls.UtinniComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.nudSnapshotNodeCount)).BeginInit();
             this.cmsObjectFile.SuspendLayout();
             this.SuspendLayout();
@@ -94,6 +95,7 @@ namespace TJT.UI.Forms
             this.lbFiles.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.lbFiles_MouseDoubleClick);
             this.lbFiles.MouseDown += new System.Windows.Forms.MouseEventHandler(this.lbFiles_MouseDown);
             this.lbFiles.MouseMove += new System.Windows.Forms.MouseEventHandler(this.lbFiles_MouseMove);
+            this.lbFiles.KeyUp += new System.Windows.Forms.KeyEventHandler(this.lbFiles_KeyUp);
             // 
             // lblFilter
             // 
@@ -189,13 +191,24 @@ namespace TJT.UI.Forms
             // chkKeepOnTop
             // 
             this.chkKeepOnTop.DrawOutline = false;
-            this.chkKeepOnTop.Location = new System.Drawing.Point(204, 11);
+            this.chkKeepOnTop.Location = new System.Drawing.Point(120, 11);
             this.chkKeepOnTop.Name = "chkKeepOnTop";
             this.chkKeepOnTop.Size = new System.Drawing.Size(125, 20);
             this.chkKeepOnTop.TabIndex = 342;
             this.chkKeepOnTop.Text = "Keep on top";
             this.chkKeepOnTop.UseVisualStyleBackColor = true;
             this.chkKeepOnTop.CheckedChanged += new System.EventHandler(this.chkKeepOnTop_CheckedChanged);
+            // 
+            // chkPreview
+            // 
+            this.chkPreview.DrawOutline = false;
+            this.chkPreview.Location = new System.Drawing.Point(252, 11);
+            this.chkPreview.Name = "chkPreview";
+            this.chkPreview.Size = new System.Drawing.Size(125, 20);
+            this.chkPreview.TabIndex = 345;
+            this.chkPreview.Text = "Preview";
+            this.chkPreview.UseVisualStyleBackColor = true;
+            this.chkPreview.CheckedChanged += new System.EventHandler(this.chkPreview_CheckedChanged);
             // 
             // txtDirectoryPath
             // 
@@ -209,30 +222,34 @@ namespace TJT.UI.Forms
             this.txtDirectoryPath.Size = new System.Drawing.Size(151, 20);
             this.txtDirectoryPath.TabIndex = 343;
             // 
-            // utinniComboBox1
+            // cmbListMode
             // 
-            this.utinniComboBox1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.utinniComboBox1.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
-            this.utinniComboBox1.DrawOutline = true;
-            this.utinniComboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.utinniComboBox1.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.utinniComboBox1.FormattingEnabled = true;
-            this.utinniComboBox1.Items.AddRange(new object[] {
+            this.cmbListMode.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            this.cmbListMode.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbListMode.DrawOutline = true;
+            this.cmbListMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbListMode.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.cmbListMode.FormattingEnabled = true;
+            this.cmbListMode.Items.AddRange(new object[] {
             "Directory",
-            "Recent"});
-            this.utinniComboBox1.Location = new System.Drawing.Point(388, 37);
-            this.utinniComboBox1.Name = "utinniComboBox1";
-            this.utinniComboBox1.Size = new System.Drawing.Size(125, 21);
-            this.utinniComboBox1.TabIndex = 344;
+            "Recent",
+            "Favorites"});
+            this.cmbListMode.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbListMode.Location = new System.Drawing.Point(388, 37);
+            this.cmbListMode.Name = "cmbListMode";
+            this.cmbListMode.Size = new System.Drawing.Size(125, 21);
+            this.cmbListMode.TabIndex = 344;
+            this.cmbListMode.SelectedIndexChanged += new System.EventHandler(this.cmbListMode_SelectedIndexChanged);
             // 
             // FormObjectBrowser
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(525, 510);
-            this.Controls.Add(this.utinniComboBox1);
+            this.Controls.Add(this.cmbListMode);
             this.Controls.Add(this.txtDirectoryPath);
             this.Controls.Add(this.chkKeepOnTop);
+            this.Controls.Add(this.chkPreview);
             this.Controls.Add(this.nudSnapshotNodeCount);
             this.Controls.Add(this.lblCreateSnapshotNodesAtPlayer);
             this.Controls.Add(this.btnCreateSnapshotNodesAtPlayer);
@@ -262,7 +279,8 @@ namespace TJT.UI.Forms
         private System.Windows.Forms.ContextMenuStrip cmsObjectFile;
         private System.Windows.Forms.ToolStripMenuItem tsmiCreateSnapshotNodeAtPlayer;
         private UtinniCoreDotNet.UI.Controls.UtinniToggle chkKeepOnTop;
+        private UtinniCoreDotNet.UI.Controls.UtinniToggle chkPreview;
         private UtinniCoreDotNet.UI.Controls.UtinniTextbox txtDirectoryPath;
-        private UtinniCoreDotNet.UI.Controls.UtinniComboBox utinniComboBox1;
+        private UtinniCoreDotNet.UI.Controls.UtinniComboBox cmbListMode;
     }
 }

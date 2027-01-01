@@ -54,14 +54,11 @@ namespace TJT.UI.SubPanels
         {
             this.sldTimeOfDay = new UtinniCoreDotNet.UI.Controls.UtinniSlider();
             this.btnUnloadScene = new UtinniCoreDotNet.UI.Controls.UtinniButton();
-            this.lblWeatherIndex = new UtinniCoreDotNet.UI.Controls.UtinniLabel();
-            this.nudWeatherIndex = new UtinniCoreDotNet.UI.Controls.UtinniNumericUpDown();
             this.btnReloadScene = new UtinniCoreDotNet.UI.Controls.UtinniButton();
             this.btnLoadScene = new UtinniCoreDotNet.UI.Controls.UtinniButton();
             this.cmbScenes = new UtinniCoreDotNet.UI.Controls.UtinniComboBox();
             this.txtAvatarObjectFilename = new UtinniCoreDotNet.UI.Controls.UtinniTextbox();
             this.lblHoursAndMinute = new UtinniCoreDotNet.UI.Controls.UtinniLabel();
-            ((System.ComponentModel.ISupportInitialize)(this.nudWeatherIndex)).BeginInit();
             this.SuspendLayout();
             // 
             // sldTimeOfDay
@@ -94,37 +91,6 @@ namespace TJT.UI.SubPanels
             this.btnUnloadScene.UseDisableColor = true;
             this.btnUnloadScene.UseVisualStyleBackColor = false;
             this.btnUnloadScene.Click += new System.EventHandler(this.btnUnloadScene_Click);
-            // 
-            // lblWeatherIndex
-            // 
-            this.lblWeatherIndex.AutoSize = true;
-            this.lblWeatherIndex.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.lblWeatherIndex.Location = new System.Drawing.Point(86, 87);
-            this.lblWeatherIndex.Name = "lblWeatherIndex";
-            this.lblWeatherIndex.Size = new System.Drawing.Size(76, 13);
-            this.lblWeatherIndex.TabIndex = 340;
-            this.lblWeatherIndex.Text = "Weather index";
-            // 
-            // nudWeatherIndex
-            // 
-            this.nudWeatherIndex.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.nudWeatherIndex.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.nudWeatherIndex.DrawOutline = false;
-            this.nudWeatherIndex.Enabled = false;
-            this.nudWeatherIndex.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.nudWeatherIndex.Location = new System.Drawing.Point(3, 85);
-            this.nudWeatherIndex.Margin = new System.Windows.Forms.Padding(0);
-            this.nudWeatherIndex.Maximum = new decimal(new int[] {
-            1000,
-            0,
-            0,
-            0});
-            this.nudWeatherIndex.Name = "nudWeatherIndex";
-            this.nudWeatherIndex.Size = new System.Drawing.Size(77, 20);
-            this.nudWeatherIndex.TabIndex = 339;
-            this.nudWeatherIndex.TabStop = false;
-            this.nudWeatherIndex.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
-            this.nudWeatherIndex.ValueChanged += new System.EventHandler(this.nudWeatherIndex_ValueChanged);
             // 
             // btnReloadScene
             // 
@@ -204,15 +170,12 @@ namespace TJT.UI.SubPanels
             this.Controls.Add(this.lblHoursAndMinute);
             this.Controls.Add(this.sldTimeOfDay);
             this.Controls.Add(this.btnUnloadScene);
-            this.Controls.Add(this.lblWeatherIndex);
-            this.Controls.Add(this.nudWeatherIndex);
             this.Controls.Add(this.btnReloadScene);
             this.Controls.Add(this.btnLoadScene);
             this.Controls.Add(this.cmbScenes);
             this.Controls.Add(this.txtAvatarObjectFilename);
             this.Name = "ScenePanel";
             this.Size = new System.Drawing.Size(417, 139);
-            ((System.ComponentModel.ISupportInitialize)(this.nudWeatherIndex)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -224,8 +187,6 @@ namespace TJT.UI.SubPanels
         private UtinniCoreDotNet.UI.Controls.UtinniComboBox cmbScenes;
         private UtinniCoreDotNet.UI.Controls.UtinniButton btnLoadScene;
         private UtinniCoreDotNet.UI.Controls.UtinniButton btnReloadScene;
-        internal UtinniCoreDotNet.UI.Controls.UtinniNumericUpDown nudWeatherIndex;
-        private UtinniCoreDotNet.UI.Controls.UtinniLabel lblWeatherIndex;
         private UtinniCoreDotNet.UI.Controls.UtinniButton btnUnloadScene;
         private UtinniCoreDotNet.UI.Controls.UtinniSlider sldTimeOfDay;
         private UtinniCoreDotNet.UI.Controls.UtinniLabel lblHoursAndMinute;

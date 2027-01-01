@@ -24,6 +24,8 @@
 
 using System;
 using TJT.SWG;
+using UtinniCore.Swg.Math;
+using UtinniCore.Utinni;
 using UtinniCoreDotNet.Hotkeys;
 using UtinniCoreDotNet.UI.Controls;
 
@@ -39,12 +41,27 @@ namespace TJT.UI.SubPanels
     public partial class PlayerPanel : SubPanel, IPlayerPanel
     {
         private readonly PlayerObjectImpl playerObject;
+        private readonly TeleportSpotsRow spotsRow;
 
         public PlayerPanel(HotkeyManager hotkeyManager) : base("Player")
         {
             InitializeComponent();
 
             playerObject = new PlayerObjectImpl(this, hotkeyManager);
+
+            Height = 118;
+            spotsRow = new TeleportSpotsRow(this, 93, "player", ReadPlayerPosition, spot =>
+            {
+                TeleportSpotsRow.ShowPosition(spot, nudX, nudY, nudZ);
+                playerObject.Teleport(spot.X, spot.Y, spot.Z);
+            });
+        }
+
+        // Game thread. World position, also inside a building
+        private static Vector ReadPlayerPosition()
+        {
+            var player = Game.Player;
+            return player == null ? null : new Vector(player.TransformO2w.Position);
         }
 
         private void btnTeleport_Click(object sender, EventArgs e)
@@ -71,6 +88,9 @@ namespace TJT.UI.SubPanels
         private bool previousIsSceneActive;
         public void UpdateSceneAvailability(bool isSceneActive)
         {
+            // Before the check, traveling sets up the new planet without a cleanup first
+            spotsRow.SetAvailability(isSceneActive, isSceneActive);
+
             if (previousIsSceneActive == isSceneActive)
             {
                 return;
@@ -97,10 +117,17 @@ namespace TJT.UI.SubPanels
 
         public void UpdateSpeed(float value)
         {
+            // The game thread shouldn't wait for the window
+            if (IsHandleCreated && InvokeRequired)
+            {
+                BeginInvoke((Action)(() => UpdateSpeed(value)));
+                return;
+            }
+
             nudSpeed.ValueChanged -= nudSpeed_ValueChanged;
             sldSpeed.ValueChanged -= sldSpeed_ValueChanged;
 
-            nudSpeed.Value = (decimal)value;
+            nudSpeed.Value = Math.Max(nudSpeed.Minimum, Math.Min(nudSpeed.Maximum, (decimal)value));
             sldSpeed.Value = value;
 
             nudSpeed.ValueChanged += nudSpeed_ValueChanged;
@@ -109,6 +136,13 @@ namespace TJT.UI.SubPanels
 
         public void UpdateCellName(string name)
         {
+            // The game thread shouldn't wait for the window
+            if (IsHandleCreated && InvokeRequired)
+            {
+                BeginInvoke((Action)(() => UpdateCellName(name)));
+                return;
+            }
+
             txtCell.Text = name;
         }
 
