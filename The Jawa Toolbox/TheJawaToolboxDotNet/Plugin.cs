@@ -26,6 +26,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using TJT.SWG;
+using TJT.UI;
 using TJT.UI.Forms;
 using TJT.UI.SubPanels;
 using UtinniCore.Utinni;
@@ -50,21 +52,33 @@ namespace TJT
                 , "An SWG Client development toolbox"
                 , "Timbab");
 
-            Log.Info("Created: The Jawa Toolbox");
+            Log.Info("Created: The Jawa Toolbox " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
 
-            ini = new UtINI(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "\\settings.ini");
+            string iniPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "\\settings.ini";
+            ini = new UtINI(iniPath);
+            ObjectHistory.Init(ini, iniPath);
+            TeleportSpots.Init(ini, iniPath);
+            SnapshotHistory.Init(ini, iniPath);
 
-            forms.Add(new FormObjectBrowser(this));
+            var objectBrowser = new FormObjectBrowser(this);
+            forms.Add(objectBrowser);
 
-            panels.Add(new SubPanelContainer("Controls", new SubPanel[]
+            var subPanels = new SubPanel[]
             {
                 new ScenePanel(this, hotkeyManager, ini),
                 new SnapshotPanel(this, hotkeyManager, ini),
+                new NearbyObjectsPanel(ini),
+                new CustomizationPanel(),
                 new PlayerPanel(hotkeyManager),
                 new FreeCamPanel(hotkeyManager), 
                 new GraphicsPanel(ini),
                 new MiscPanel(ini)
-            }));
+            };
+            foreach (var subPanel in subPanels)
+            {
+                NumberBoxLimits.Apply(subPanel);
+            }
+            panels.Add(new SubPanelContainer("Controls", subPanels));
 
             hotkeyManager.CreateSettings();
             hotkeyManager.Load();

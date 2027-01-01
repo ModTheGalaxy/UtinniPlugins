@@ -34,6 +34,9 @@ namespace TJT.UI.SubPanels
         private readonly CuiImpl cui;
         private readonly MiscImpl misc;
 
+        private static readonly RecentFavorites appearanceHistory = new RecentFavorites("Misc", "Appearances", 20,
+            name => name.StartsWith("appearance/"));
+
         public MiscPanel(UtINI ini) : base("Misc")
         {
             InitializeComponent();
@@ -46,22 +49,27 @@ namespace TJT.UI.SubPanels
 
             txtCreateObject.Text = ini.GetString("Misc", "defaultCreateObjectFilename");
             txtCreateAppearance.Text = ini.GetString("Misc", "defaultCreateAppearanceFilename");
+
+            // Create Object shares the Object Browser's lists
+            new HistoryButtons(txtCreateObject, ObjectHistory.Lists);
+            new HistoryButtons(txtCreateAppearance, appearanceHistory);
         }
 
         private void CreateSettings(UtINI ini)
         {
             ini.AddSetting("Misc", "defaultCreateObjectFilename", "object/tangible/furniture/cheap/shared_armoire_s01.iff", UtINI.Value.Types.VtString);
             ini.AddSetting("Misc", "defaultCreateAppearanceFilename", "appearance/frn_all_chep_cabinet_s01.apt", UtINI.Value.Types.VtString);
+            appearanceHistory.Init(ini, null);
         }
 
         private void btnCreateObject_Click(object sender, EventArgs e)
         {
-            misc.CreateObject(txtCreateObject.Text);
+            misc.CreateObject(txtCreateObject.Text.Trim(), ObjectHistory.Lists);
         }
 
         private void btnCreateAppearance_Click(object sender, EventArgs e)
         {
-            misc.CreateAppearance(txtCreateAppearance.Text);
+            misc.CreateAppearance(txtCreateAppearance.Text.Trim(), appearanceHistory);
         }
 
         private void btnReloadUi_Click(object sender, EventArgs e)

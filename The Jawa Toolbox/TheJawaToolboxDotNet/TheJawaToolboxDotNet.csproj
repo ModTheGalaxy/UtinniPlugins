@@ -67,6 +67,18 @@
     <Compile Include="UI\Forms\FormObjectBrowser.designer.cs">
       <DependentUpon>FormObjectBrowser.cs</DependentUpon>
     </Compile>
+    <Compile Include="UI\SubPanels\NearbyObjectsPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\SubPanels\CustomizationPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\CustomizationEditor.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Forms\ObjectPreviewPane.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="UI\Forms\FormSnapshotSaveAsDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -80,6 +92,7 @@
       <DependentUpon>GraphicsPanel.cs</DependentUpon>
     </Compile>
     <Compile Include="UI\ISceneAvailability.cs" />
+    <Compile Include="UI\NumberBoxLimits.cs" />
     <Compile Include="UI\SubPanels\MiscPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -114,6 +127,25 @@
     <Compile Include="SWG\GraphicsImpl.cs" />
     <Compile Include="SWG\GroundSceneImpl.cs" />
     <Compile Include="SWG\PlayerObjectImpl.cs" />
+    <Compile Include="SWG\HistoryList.cs" />
+    <Compile Include="SWG\RecentFavorites.cs" />
+    <Compile Include="SWG\TeleportSpots.cs" />
+    <Compile Include="UI\HistoryButtons.cs" />
+    <Compile Include="UI\TeleportSpotsRow.cs" />
+    <Compile Include="SWG\ObjectHistory.cs" />
+    <Compile Include="SWG\CustomizationTarget.cs" />
+    <Compile Include="SWG\EnvironmentImpl.cs" />
+    <Compile Include="SWG\OrthoCamera.cs" />
+    <Compile Include="SWG\ScenePoll.cs" />
+    <Compile Include="SWG\SnapshotHistory.cs" />
+    <Compile Include="SWG\SnapshotNodeAddRemoveCommand.cs" />
+    <Compile Include="SWG\SnapshotNodeMoveCommand.cs" />
+    <Compile Include="SWG\SnapshotNodeRadiusCommand.cs" />
+    <Compile Include="SWG\SnapshotFile.cs" />
+    <Compile Include="SWG\SnapshotNodes.cs" />
+    <Compile Include="SWG\SoundRanges.cs" />
+    <Compile Include="SWG\TjtPreview.cs" />
+    <Compile Include="SWG\ViewDetailImpl.cs" />
     <Compile Include="SWG\WorldSnapshotImpl.cs" />
   </ItemGroup>
   <ItemGroup>

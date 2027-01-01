@@ -22,8 +22,10 @@
  * SOFTWARE.
 **/
 
-using System.Threading.Tasks;
+using System;
+using System.Runtime.InteropServices;
 using TJT.UI.SubPanels;
+using UtinniCore.Swg.Math;
 using UtinniCore.Utinni;
 using UtinniCoreDotNet.Callbacks;
 using UtinniCoreDotNet.Hotkeys;
@@ -32,12 +34,25 @@ namespace TJT.SWG
 {
     public class FreeCamImpl // ToDo have a check on cam and add it to funcs, enable/disable, esp for hotkeys
     {
+        private const float MaxSpeed = 1000; // The most the speed box and slider can show
+        private const float MinSpeed = 0.1f; // The least the hotkey goes down to
+
+        // Utinni gives the mouse wheel its own speed, 120 at the normal speed of 7
+        private const float WheelSpeedRatio = 120f / 7;
+        private const float MinWheelSpeed = 20; // Top Down only sees the wheel when it moves the camera
+
         private float defaultSpeed;
+        private bool isSpeedShown;
         //private float modifiedSpeed;
         private readonly IFreeCamPanel freeCamPanel;
+        private readonly OrthoCamera orthoCamera;
+        private readonly ScenePoll scenePoll;
+
         public FreeCamImpl(IFreeCamPanel sceneAvailability, HotkeyManager hotkeyManager)
         {
             this.freeCamPanel = sceneAvailability;
+            orthoCamera = new OrthoCamera(freeCamPanel.OnOrthographicFailed, freeCamPanel.UpdateOrthographicWidth);
+            scenePoll = new ScenePoll("FreeCam", Poll);
             GameCallbacks.AddSetupSceneCall(OnSetupSceneCallback);
             GameCallbacks.AddCleanupSceneCall(OnCleanupCallback);
             GroundSceneCallbacks.AddCameraChangeCallback(OnCameraChangeCallback);
@@ -50,13 +65,17 @@ namespace TJT.SWG
 
         private void OnSetupSceneCallback()
         {
+            // Traveling to another planet replaces the scene without the cleanup call, and the old cameras are gone by now
+            orthoCamera.Reset();
+            freeCamPanel.UpdateFreecamAvailability(false);
+
             freeCamPanel.UpdateSceneAvailability(true);
-            Task updateSpeed = UpdateSpeed();
-            Task updateCellNames = UpdateCellName();
+            isSpeedShown = false;
         }
 
         private void OnCleanupCallback()
         {
+            orthoCamera.Reset();
             freeCamPanel.UpdateSceneAvailability(false); 
             freeCamPanel.UpdateFreecamAvailability(false);
             freeCamPanel.UpdateSpeed(0);
@@ -73,17 +92,53 @@ namespace TJT.SWG
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                Game.Camera.Transform.SetPosition(x, y, z);
+                var camera = Game.Camera;
+                if (camera != null)
+                {
+                    camera.Transform.SetPosition(x, y, z);
+                    orthoCamera.OnTeleported();
+                }
             });
+        }
+
+        // Takes a world position. Inside a building Transform is relative to the cell, so it can't be set directly there
+        public void TeleportToWorld(float x, float y, float z)
+        {
+            GroundSceneCallbacks.AddUpdateLoopCall(() => SetWorldPosition(x, y, z));
+        }
+
+        private void SetWorldPosition(float x, float y, float z)
+        {
+            var camera = Game.Camera;
+            if (camera == null)
+            {
+                return;
+            }
+
+            orthoCamera.OnTeleported();
+
+            if (camera.ParentObject == null)
+            {
+                camera.Transform.SetPosition(x, y, z);
+                return;
+            }
+
+            // A copy, so the camera keeps its rotation
+            var transform = new Transform(camera.TransformO2w);
+            transform.SetPosition(x, y, z);
+            camera.TransformO2w = transform;
         }
 
         public void TeleportToPlayer()
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                var pos = Game.Player.Transform.Position;
-
-                Game.Camera.Transform.SetPosition(pos.X, pos.Y + 10, pos.Z);
+                var player = Game.Player;
+                if (player != null)
+                {
+                    var pos = player.TransformO2w.Position;
+                    SetWorldPosition(pos.X, pos.Y + 10, pos.Z);
+                }
             });
         }
 
@@ -93,6 +148,8 @@ namespace TJT.SWG
             {
                 //modifiedSpeed = value;
                 UtinniCore.Utinni.DebugCamera.debug_camera.SetSpeed(value);
+                UtinniCore.Utinni.DebugCamera.debug_camera.SetMouseWheelSpeed(Math.Max(value * WheelSpeedRatio, MinWheelSpeed));
+                ClientSpeed.Set(value);
             });
         }
 
@@ -103,32 +160,32 @@ namespace TJT.SWG
 
         public void ResetSpeed()  // ToDo
         {
-            GroundSceneCallbacks.AddUpdateLoopCall(() =>
-            {
-                UtinniCore.Utinni.DebugCamera.debug_camera.SetSpeed(defaultSpeed);
-            });
-
+            SetSpeed(defaultSpeed);
             freeCamPanel.UpdateSpeed(defaultSpeed);
         }
 
         public void HalfSpeed()
         {
-            if (GroundScene.Get().IsFreeCameraActive)
-            {
-                float value = GetSpeed() / 2;
-                SetSpeed(value);
-                freeCamPanel.UpdateSpeed(value);
-            }
+            ScaleSpeed(0.5f);
         }
 
         public void DoubleSpeed()
         {
-            if (GroundScene.Get().IsFreeCameraActive)
+            ScaleSpeed(2);
+        }
+
+        // The hotkeys also fire while no scene is loaded
+        private void ScaleSpeed(float factor)
+        {
+            var scene = GroundScene.Get();
+            if (scene == null || Game.Camera == null || !scene.IsFreeCameraActive)
             {
-                float value = GetSpeed() * 2;
-                SetSpeed(value);
-                freeCamPanel.UpdateSpeed(value);
+                return;
             }
+
+            float value = Math.Max(MinSpeed, Math.Min(GetSpeed() * factor, MaxSpeed));
+            SetSpeed(value);
+            freeCamPanel.UpdateSpeed(value);
         }
 
         public void ToggleDefaultSpeed()
@@ -160,32 +217,90 @@ namespace TJT.SWG
             });
         }
 
-        private async Task UpdateSpeed()
+        public void EnableOrthographic(bool value)
         {
-            while (true)
+            orthoCamera.SetEnabled(value);
+        }
+
+        public void StartTopDown()
+        {
+            orthoCamera.StartTopDown();
+        }
+
+        public void SetOrthographicWidth(float value)
+        {
+            orthoCamera.SetWidth(value);
+        }
+
+        private void Poll()
+        {
+            var camera = Game.Camera;
+            if (camera == null)
             {
-                await Task.Delay(1);
-                if (GroundScene.Get() != null && Game.Camera != null && GetSpeed() > 0f)
+                return;
+            }
+
+            // It isn't known yet when the scene is set up
+            float speed = isSpeedShown ? 0 : GetSpeed();
+            if (speed > 0)
+            {
+                // A changed speed is kept when traveling, so only the first one is the default
+                if (defaultSpeed == 0)
                 {
-                    defaultSpeed = GetSpeed();
-                    freeCamPanel.UpdateSpeed(defaultSpeed);
-                    break;
+                    defaultSpeed = speed;
                 }
+                isSpeedShown = true;
+                freeCamPanel.UpdateSpeed(speed);
+            }
+
+            var cell = camera.ParentCell;
+            if (cell != null)
+            {
+                freeCamPanel.UpdateCellName(cell.Name + ": " + cell.Index + " (" + 0 + ")"); // ToDo get network id
             }
         }
 
-        private async Task UpdateCellName()
+        // Autorun also moves the free camera. The client does that itself, at a fixed speed that only the free camera reads
+        private static class ClientSpeed
         {
-            while (GroundScene.Get() != null)
+            private const uint pageExecuteReadWrite = 0x40;
+            private const int speedAddress = 0x015E1898;
+            private const int readerAddress = 0x006DA778;
+
+            private static readonly byte[] reader = { 0xD9, 0x05, 0x98, 0x18, 0x5E, 0x01 }; // fld [speedAddress]
+
+            private static float current = 7;
+
+            // Game thread only. Does nothing if it isn't the expected client or something else changed the speed
+            public static void Set(float value)
             {
-                var camera = Game.Camera;
-                if (camera != null && camera.ParentCell != null)
+                for (int i = 0; i < reader.Length; i++)
                 {
-                    freeCamPanel.UpdateCellName(camera.ParentCell.Name + ": " + camera.ParentCell.Index + " (" + 0 + ")"); // ToDo get network id
+                    if (Marshal.ReadByte((IntPtr)readerAddress, i) != reader[i])
+                    {
+                        return;
+                    }
                 }
 
-                await Task.Delay(5);
+                var address = (IntPtr)speedAddress;
+                var size = (UIntPtr)4;
+                if (Marshal.ReadInt32(address) != ToBits(current) || !VirtualProtect(address, size, pageExecuteReadWrite, out uint oldProtect))
+                {
+                    return;
+                }
+
+                Marshal.WriteInt32(address, ToBits(value));
+                VirtualProtect(address, size, oldProtect, out _);
+                current = value;
             }
+
+            private static int ToBits(float value)
+            {
+                return BitConverter.ToInt32(BitConverter.GetBytes(value), 0);
+            }
+
+            [DllImport("kernel32.dll")]
+            private static extern bool VirtualProtect(IntPtr address, UIntPtr size, uint newProtect, out uint oldProtect);
         }
     }
 }

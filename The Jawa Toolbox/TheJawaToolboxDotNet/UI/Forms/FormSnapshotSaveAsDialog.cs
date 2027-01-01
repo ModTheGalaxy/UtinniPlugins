@@ -30,10 +30,15 @@ namespace TJT.UI.Forms
     {
         public string SaveAsName;
 
-        public FormSnapshotSaveAsDialog(string snapshotName)
+        // Also used to name other things, with its own title
+        public FormSnapshotSaveAsDialog(string snapshotName, string title = null)
         {
             InitializeComponent();
             txtSnapshotName.Text = snapshotName;
+            if (title != null)
+            {
+                Text = title;
+            }
         }
 
         private void txtSnapshotName_TextChanged(object sender, System.EventArgs e)

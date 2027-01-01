@@ -26,7 +26,6 @@
 #include "UtinniCore/swg/game/game.h"
 #include "UtinniCore/swg/scene/ground_scene.h"
 #include "UtinniCore/swg/scene/terrain.h"
-#include "UtinniCore/swg/scene/world_snapshot.h"
 #include "UtinniCore/swg/object/player_object.h"
 #include "UtinniCore/swg/ui/cui_misc.h"
 
@@ -37,7 +36,6 @@ static const utinni::CommandParser::CommandData commands[] =
 {
     {"cam", 0, "", "Toggles the FreeCamera."},
     {"player", 0, "", "Toggles visibility of the player."},
-    {"reloadSnapshot", 0, "", "Reloads the .WS file and its nodes."},
     {"reloadTerrain", 0, "", "Reloads the terrain."},
     {"reloadUI", 0, "", "Reloads the interface."},
     {"speed", 1, "<float>", "Sets the player speed."},
@@ -87,12 +85,6 @@ bool TheJawaToolboxCommandParser::performParsing(const int64_t& userId, const st
     if (cmd == "reloadTerrain")
     {
         utinni::GroundScene::get()->reloadTerrain();
-        return true;
-    }
-
-    if(cmd == "reloadSnapshot")
-    {
-        utinni::WorldSnapshot::reload();
         return true;
     }
 

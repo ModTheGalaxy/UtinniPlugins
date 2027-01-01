@@ -111,6 +111,8 @@ namespace TJT.UI.SubPanels
             this.utinniLabel1 = new UtinniCoreDotNet.UI.Controls.UtinniLabel();
             this.utinniLabel2 = new UtinniCoreDotNet.UI.Controls.UtinniLabel();
             this.chkAllowTargetEverything = new UtinniCoreDotNet.UI.Controls.UtinniToggle();
+            this.cmbLocationFormat = new UtinniCoreDotNet.UI.Controls.UtinniComboBox();
+            this.btnCopyLocation = new UtinniCoreDotNet.UI.Controls.UtinniButton();
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosY)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosZ)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosX)).BeginInit();
@@ -161,7 +163,7 @@ namespace TJT.UI.SubPanels
             this.cmbSnapshots.FormattingEnabled = true;
             this.cmbSnapshots.Location = new System.Drawing.Point(3, 3);
             this.cmbSnapshots.Name = "cmbSnapshots";
-            this.cmbSnapshots.Size = new System.Drawing.Size(237, 21);
+            this.cmbSnapshots.Size = new System.Drawing.Size(213, 21);
             this.cmbSnapshots.TabIndex = 328;
             this.cmbSnapshots.TabStop = false;
             // 
@@ -975,10 +977,48 @@ namespace TJT.UI.SubPanels
             this.chkAllowTargetEverything.UseVisualStyleBackColor = true;
             this.chkAllowTargetEverything.CheckedChanged += new System.EventHandler(this.chkAllowTargetEverything_CheckedChanged);
             // 
+            // cmbLocationFormat
+            // 
+            this.cmbLocationFormat.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            this.cmbLocationFormat.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbLocationFormat.DrawOutline = true;
+            this.cmbLocationFormat.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLocationFormat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cmbLocationFormat.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.cmbLocationFormat.FormattingEnabled = true;
+            this.cmbLocationFormat.Items.AddRange(new object[] {
+            "Location table",
+            "spawnSceneObject",
+            "childObjects"});
+            this.cmbLocationFormat.Location = new System.Drawing.Point(5, 432);
+            this.cmbLocationFormat.Name = "cmbLocationFormat";
+            this.cmbLocationFormat.Size = new System.Drawing.Size(155, 21);
+            this.cmbLocationFormat.TabIndex = 432;
+            this.cmbLocationFormat.TabStop = false;
+            this.cmbLocationFormat.SelectedIndexChanged += new System.EventHandler(this.cmbLocationFormat_SelectedIndexChanged);
+            // 
+            // btnCopyLocation
+            // 
+            this.btnCopyLocation.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
+            this.btnCopyLocation.DrawOutline = false;
+            this.btnCopyLocation.Enabled = false;
+            this.btnCopyLocation.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnCopyLocation.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.btnCopyLocation.Location = new System.Drawing.Point(166, 432);
+            this.btnCopyLocation.Name = "btnCopyLocation";
+            this.btnCopyLocation.Size = new System.Drawing.Size(100, 21);
+            this.btnCopyLocation.TabIndex = 433;
+            this.btnCopyLocation.Text = "Copy Location";
+            this.btnCopyLocation.UseDisableColor = true;
+            this.btnCopyLocation.UseVisualStyleBackColor = false;
+            this.btnCopyLocation.Click += new System.EventHandler(this.btnCopyLocation_Click);
+            // 
             // SnapshotPanel
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.Controls.Add(this.btnCopyLocation);
+            this.Controls.Add(this.cmbLocationFormat);
             this.Controls.Add(this.chkAllowTargetEverything);
             this.Controls.Add(this.utinniLabel2);
             this.Controls.Add(this.utinniLabel1);
@@ -1039,7 +1079,7 @@ namespace TJT.UI.SubPanels
             this.Controls.Add(this.btnLoad);
             this.Controls.Add(this.cmbSnapshots);
             this.Name = "SnapshotPanel";
-            this.Size = new System.Drawing.Size(417, 429);
+            this.Size = new System.Drawing.Size(417, 459);
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosY)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosZ)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudNodePosX)).EndInit();
@@ -1110,5 +1150,7 @@ namespace TJT.UI.SubPanels
         private UtinniCoreDotNet.UI.Controls.UtinniLabel utinniLabel1;
         private UtinniCoreDotNet.UI.Controls.UtinniLabel utinniLabel2;
         private UtinniCoreDotNet.UI.Controls.UtinniToggle chkAllowTargetEverything;
+        private UtinniCoreDotNet.UI.Controls.UtinniComboBox cmbLocationFormat;
+        private UtinniCoreDotNet.UI.Controls.UtinniButton btnCopyLocation;
     }
 }

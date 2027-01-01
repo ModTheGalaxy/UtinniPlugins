@@ -22,7 +22,7 @@
  * SOFTWARE.
 **/
 
-using System.Threading.Tasks;
+using System;
 using TJT.UI.SubPanels;
 using UtinniCore.Utinni;
 using UtinniCoreDotNet.Callbacks;
@@ -32,12 +32,18 @@ namespace TJT.SWG
 {
     public class PlayerObjectImpl // ToDo have a check on cam and add it to funcs, enable/disable, esp for hotkeys
     {
+        private const float MaxSpeed = 1000; // The most the speed box and slider can show
+
         private float defaultSpeed;
+        private bool isSpeedShown;
         //private float modifiedSpeed;
         private readonly IPlayerPanel playerPanel;
+        private readonly ScenePoll scenePoll;
+
         public PlayerObjectImpl(IPlayerPanel sceneAvailability, HotkeyManager hotkeyManager)
         {
             this.playerPanel = sceneAvailability;
+            scenePoll = new ScenePoll("Player", Poll);
             GameCallbacks.AddSetupSceneCall(OnSetupSceneCallback);
             GameCallbacks.AddCleanupSceneCall(OnCleanupCallback);
             GroundSceneCallbacks.AddCameraChangeCallback(OnCameraChangeCallback);
@@ -50,8 +56,7 @@ namespace TJT.SWG
         private void OnSetupSceneCallback()
         {
             playerPanel.UpdateSceneAvailability(true);
-            Task updateSpeed = UpdateSpeed();
-            Task updateCellNames = UpdateCellName();
+            isSpeedShown = false;
         }
 
         private void OnCleanupCallback()
@@ -70,6 +75,11 @@ namespace TJT.SWG
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
+                if (Game.Player == null)
+                {
+                    return;
+                }
+
                 if (GroundScene.Get().IsFreeCameraActive)
                 {
                     GroundScene.Get().ToggleFreeCamera();
@@ -83,8 +93,15 @@ namespace TJT.SWG
         {
             GroundSceneCallbacks.AddUpdateLoopCall(() =>
             {
-                var pos = Game.Camera.Transform.Position;
-                UtinniCore.Utinni.PlayerObject.player_object.Teleport(pos.X, 0, pos.Y);
+                var camera = Game.Camera;
+                if (camera == null || Game.Player == null)
+                {
+                    return;
+                }
+
+                // World position, Transform is relative to the room inside a building
+                var pos = camera.TransformO2w.Position;
+                UtinniCore.Utinni.PlayerObject.player_object.Teleport(pos.X, pos.Y, pos.Z);
             });
         }
 
@@ -114,22 +131,26 @@ namespace TJT.SWG
 
         public void HalfSpeed()
         {
-            if (!GroundScene.Get().IsFreeCameraActive)
-            {
-                float value = GetSpeed() / 2;
-                SetSpeed(value);
-                playerPanel.UpdateSpeed(value);
-            }
+            ScaleSpeed(0.5f);
         }
 
         public void DoubleSpeed()
         {
-            if (!GroundScene.Get().IsFreeCameraActive)
+            ScaleSpeed(2);
+        }
+
+        // The hotkeys also fire while no scene is loaded
+        private void ScaleSpeed(float factor)
+        {
+            var scene = GroundScene.Get();
+            if (scene == null || Game.Player == null || scene.IsFreeCameraActive)
             {
-                float value = GetSpeed() * 2;
-                SetSpeed(value);
-                playerPanel.UpdateSpeed(value);
+                return;
             }
+
+            float value = Math.Min(GetSpeed() * factor, MaxSpeed);
+            SetSpeed(value);
+            playerPanel.UpdateSpeed(value);
         }
 
         public void ToggleDefaultSpeed()
@@ -137,31 +158,27 @@ namespace TJT.SWG
             // ToDo
         }
 
-        private async Task UpdateSpeed()
+        private void Poll()
         {
-            while (true)
+            var player = Game.Player;
+            if (player == null)
             {
-                await Task.Delay(1);
-                if (GroundScene.Get() != null && Game.Player != null && GetSpeed() > 0f)
-                {
-                    defaultSpeed = GetSpeed();
-                    playerPanel.UpdateSpeed(defaultSpeed);
-                    break;
-                }
+                return;
             }
-        }
 
-        private async Task UpdateCellName()
-        {
-            while (GroundScene.Get() != null)
+            // It isn't known yet when the scene is set up
+            float speed = isSpeedShown ? 0 : GetSpeed();
+            if (speed > 0)
             {
-                var player = Game.Player;
-                if (player != null && player.ParentCell != null)
-                {
-                    playerPanel.UpdateCellName(player.ParentCell.Name + ": " + player.ParentCell.Index + " (" + 0 + ")"); // ToDo get network id
-                }
+                defaultSpeed = speed;
+                isSpeedShown = true;
+                playerPanel.UpdateSpeed(speed);
+            }
 
-                await Task.Delay(5);
+            var cell = player.ParentCell;
+            if (cell != null)
+            {
+                playerPanel.UpdateCellName(cell.Name + ": " + cell.Index + " (" + 0 + ")"); // ToDo get network id
             }
         }
     }
